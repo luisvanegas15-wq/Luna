@@ -1,5 +1,5 @@
 // Luna · LV Studio — funciona sin internet (versión 3, compatible con iPhone)
-const CACHE = 'luna-v3';
+const CACHE = 'luna-v4';
 const ARCHIVOS = ['./', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 // Safari no acepta respuestas "redirigidas" desde el service worker: las limpiamos

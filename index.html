@@ -18,6 +18,10 @@
     --bg:#FBF7FF; --card:#FFFFFF; --ink:#2E1065; --muted:#7A6E93; --line:#EDE7F6; --soft2:#F3E8FF;
     --period:#E11D74; --pred:#F472B6; --fertile:#DDD6FE; --ovu:#7C3AED; --accent:#7C3AED; --ok:#16A34A; --bad:#DB2777;
   }
+  [data-tema="rosa"]{
+    --bg:#FDF4F7; --card:#FFFFFF; --ink:#3B0A2A; --muted:#8A6479; --line:#F8D7E3; --soft2:#FCE7EF;
+    --period:#E74680; --pred:#F472B6; --fertile:#EDE9FE; --ovu:#8B5CF6; --accent:#D6336C;
+  }
   [data-tema="oscuro"]{
     --bg:#140B26; --card:#1F1535; --ink:#F3E8FF; --muted:#B5A6D3; --line:#3A2C5C; --soft2:#2C1F4A;
     --fertile:#4B3A86; --pred:#F472B6; --accent:#8B5CF6; --ovu:#7C3AED;
@@ -39,7 +43,10 @@
   .card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 24px rgba(124,58,237,.08);margin-bottom:14px}
   .card h3{font-size:15px;margin-bottom:10px}
   .card h3 small{font-weight:400;color:var(--muted);font-size:12px}
-  .hero{display:flex;gap:16px;align-items:center}
+  .hero{display:flex;gap:16px;align-items:center;background:linear-gradient(145deg,#E74680 0%,#C84B9E 50%,#8B5CF6 100%);color:#fff;box-shadow:0 12px 30px -8px rgba(231,70,128,.42)}
+  .hero .ring .in span,.hero .info p{color:rgba(255,255,255,.88) !important}
+  .hero .info p b,.hero .info h2,.hero .ring .in b{color:#fff !important}
+  .hero .phase{background:rgba(255,255,255,.22) !important;color:#fff !important}
   .ring{position:relative;width:128px;height:128px;flex:none}
   .ring svg{transform:rotate(-90deg)}
   .ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -222,13 +229,13 @@
     <div class="card hero">
       <div class="ring">
         <svg width="128" height="128" viewBox="0 0 132 132">
-          <circle cx="66" cy="66" r="56" fill="none" stroke="var(--soft2)" stroke-width="12"/>
-          <circle id="arc" cx="66" cy="66" r="56" fill="none" stroke="#E11D74" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/>
+          <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/>
+          <circle id="arc" cx="66" cy="66" r="56" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/>
         </svg>
         <div class="in"><span>Día</span><b id="dia">–</b><span id="de">de tu ciclo</span></div>
       </div>
       <div class="info">
-        <span class="phase" id="fase">Sin datos</span>
+        <span class="phase" id="fase">Bienvenida</span>
         <h2 id="titulo">Registra tu periodo</h2>
         <p id="detalle">Toca «Me llegó hoy» o marca los días en el calendario.</p>
       </div>
@@ -369,13 +376,13 @@
         <div class="field"><label>Ciclo (días)</label><input type="number" id="aCiclo" min="20" max="45"></div>
         <div class="field"><label>Periodo (días)</label><input type="number" id="aPer" min="2" max="10"></div>
       </div>
-      <p class="small" style="margin-bottom:12px">Estos valores se usan hasta que registres 2 ciclos. Después Luna calcula el promedio con tus propios datos.</p>
+      <p class="small" style="margin-bottom:12px" id="aNotaProm">Estos valores se usan hasta que registres tu segundo periodo. Desde ahí Luna usa tu promedio real.</p>
       <button class="btn full" id="aGuardar">Guardar cambios</button>
     </div>
     <div class="card">
       <h3>Apariencia y privacidad</h3>
       <div class="field"><label>Tema</label>
-        <select id="aTema"><option value="auto">Automático (como tu celular)</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select>
+        <select id="aTema"><option value="auto">Automático (como tu celular)</option><option value="claro">Claro lila</option><option value="rosa">Claro rosa</option><option value="oscuro">Oscuro</option></select>
       </div>
       <div class="field"><label>Modo discreto: nombre visible</label>
         <select id="aAlias"><option value="Luna">Luna ☾</option><option value="Mi agenda">Mi agenda 📅</option><option value="Mis notas">Mis notas 📝</option></select>
@@ -595,8 +602,9 @@ const mqOscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: d
 function aplicarTema(){
   const t = (data && data.tema) || 'auto';
   const oscuro = t === 'oscuro' || (t === 'auto' && mqOscuro && mqOscuro.matches);
-  document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
-  document.querySelector('meta[name=theme-color]').setAttribute('content', oscuro ? '#140B26' : '#7C3AED');
+  const modo = oscuro ? 'oscuro' : (t === 'rosa' ? 'rosa' : 'claro');
+  document.documentElement.setAttribute('data-tema', modo);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', modo === 'oscuro' ? '#140B26' : (modo === 'rosa' ? '#E74680' : '#7C3AED'));
 }
 if (mqOscuro && mqOscuro.addEventListener) mqOscuro.addEventListener('change', aplicarTema);
 function aplicarAlias(){
@@ -749,7 +757,7 @@ function pintarInicio(){
   const arc = $('arc');
   if (!c){
     arc.style.strokeDashoffset = 352; $('dia').textContent = '–'; $('de').textContent = 'de tu ciclo';
-    $('fase').textContent = 'Sin datos'; $('fase').style.background=''; $('fase').style.color='';
+    $('fase').textContent = 'Bienvenida'; $('fase').style.background=''; $('fase').style.color='';
     $('titulo').textContent = 'Registra tu periodo';
     $('detalle').textContent = 'Toca «Me llegó hoy» o marca los días en el calendario.';
     $('tipIco').textContent = '🌙'; $('tipTit').textContent = 'Tu fase de hoy';
@@ -1082,6 +1090,9 @@ function informe(){
 /* ---------- AJUSTES ---------- */
 function pintarAjustes(){
   $('aNombre').value = data.nombre || ''; $('aCiclo').value = data.ciclo; $('aPer').value = data.periodo;
+  $('aNotaProm').textContent = largosCiclos().length
+    ? 'Ya tienes ciclos completos: Luna usa tu promedio real (ahora: ' + cicloProm() + ' días). Estos valores solo se usarían si no hubiera datos.'
+    : 'Estos valores se usan hasta que registres tu segundo periodo. Desde ahí Luna usa tu promedio real.';
   $('aTema').value = data.tema || 'auto'; $('aAlias').value = data.alias || 'Luna';
   $('aPinEstado').textContent = data.pin ? 'El PIN está activo. Luna lo pedirá cada vez que la abras.' : 'Protege Luna con un PIN de 4 números.';
   $('aPin').textContent = data.pin ? 'Quitar PIN' : 'Activar PIN';
